@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Nova AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0a0a1a;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  transition: 0.3s;
+}
+body.light {
+  background: #f5f7fa;
+  color: #111;
+}
+.chatbox {
+  width: 100%;
+  max-width: 450px;
+  height: 100vh;
+  background: linear-gradient(180deg, #0f0f2a 0%, #050510 100%);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+body.light .chatbox { background: white; }
+
+/* Topbar */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px;
+  border-bottom: 1px solid #1a1a3a;
+}
+body.light .topbar { border-color: #e5e7eb; }
+.brand {
+  font-weight: 700;
+  letter-spacing: 4px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 18px;
+}
+.settings-btn { font-size: 22px; cursor: pointer; }
+
+/* Popup Settings */
+.popup {
+  position: absolute;
+  top: 65px;
+  right: 15px;
+  background: #151530;
+  border: 1px solid #252545;
+  border-radius: 16px;
+  padding: 15px;
+  width: 240px;
+  display: none;
+  z-index: 99;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+body.light .popup {
+  background: white;
+  border-color: #e5e7eb;
+}
+.popup h4 {
+  font-size: 11px;
+  opacity: 0.5;
+  margin: 12px 0 8px 0;
+  letter-spacing: 1px;
+}
+.option {
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.option:hover { background: #1f1f40; }
+body.light .option:hover { background: #f3f4f6; }
+.option.active { background: #3b82f6; color: white; }
+
+/* Main */
+.main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; }
+.logo-box {
+  width: 100px; height: 100px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  border-radius: 28px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 50px; font-weight: bold; color: white;
+}
+h1 {
+  font-size: 36px; letter-spacing: 5px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Suggestions */
+.suggestions {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+  margin-top: 10px;
+}
+.sug-btn {
+  padding: 10px 18px;
+  background: #151530;
+  border: 1px solid #252545;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+}
+body.light .sug-btn {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #111;
+}
+
+/* Messages */
+.messages {
+  flex: 1; padding: 20px; overflow-y: auto;
+  display: none; flex-direction: column; gap: 15px;
+}
+.ai-msg,.user-msg {
+  max-width: 78%; padding: 14px 18px; border-radius: 20px;
+  line-height: 1.5; font-size: 15px;
+}
+.ai-msg {
+  background: #1a1a35; align-self: flex-start;
+  border-bottom-left-radius: 6px;
+}
+body.light .ai-msg { background: #f3f4f6; color: #111; }
+.user-msg {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  align-self: flex-end; color: white;
+  border-bottom-right-radius: 6px;
+}
+
+/* Input Area */
+.input-area {
+  display: none; padding: 15px 20px 25px; gap: 12px;
+  border-top: 1px solid #1a1a3a;
+  align-items: center;
+}
+body.light .input-area { border-color: #e5e7eb; }
+.input-wrapper {
+  flex: 1; display:flex; align-items:center; gap:10px; 
+  background:#151530; border:1px solid #252545; 
+  border-radius:28px; padding:10px 16px;
+}
+body.light .input-wrapper {
+  background: #f3f4f6; border-color: #e5e7eb;
+}
+.input-wrapper span {
+  opacity:0.5; cursor:pointer; font-size:18px;
+}
+input {
+  flex: 1; background: transparent; border: none;
+  outline: none; color: white; font-size: 15px;
+}
+body.light input { color: #111; }
+.send-btn {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: white; border: none; border-radius: 50%;
+  width: 48px; height: 48px; display:flex; align-items:center; justify-content:center;
+  cursor: pointer; font-size: 22px;
+}
+</style>
+</head>
+<body>
+<div class="chatbox">
+  <div class="topbar">
+    <div style="opacity:0.6">☰</div>
+    <div class="brand">NOVA AI</div>
+    <div class="settings-btn" onclick="toggleSettings()">⚙️</div>
+  </div>
+
+  <div class="popup" id="settings">
+    <h4>APPEARANCE</h4>
+    <div class="option active" onclick="setTheme('dark', this)">🌙 Dark Mode</div>
+    <div class="option" onclick="setTheme('light', this)">☀️ Light Mode</div>
+
+    <h4>API (SINGLE MODE)</h4>
+    <div class="option active" onclick="setModel('meta-llama/llama-3.1-8b-instruct:free', this)">🦙 Llama 3.1 8B</div>
+    <div class="option" onclick="setModel('deepseek/deepseek-chat-v3-0324:free', this)">🐋 DeepSeek V3</div>
+    <div class="option" onclick="setModel('qwen/qwen-2.5-7b-instruct:free', this)">🐧 Qwen 2.5 7B</div>
+  </div>
+
+  <div class="main" id="home">
+    <div class="logo-box">N</div>
+    <h1>NOVA AI</h1>
+    <p style="color:#888; font-size:14px">Ask me anything</p>
+    <div class="suggestions">
+      <div class="sug-btn" onclick="quickSend('Apa itu AI?')">Apa itu AI?</div>
+      <div class="sug-btn" onclick="quickSend('Tulis email untuk kerja')">Tulis email</div>
+      <div class="sug-btn" onclick="quickSend('Bantu saya coding')">Bantu coding</div>
+    </div>
+  </div>
+
+  <div class="messages" id="chat"></div>
+
+  <div class="input-area" id="inputBox">
+    <div class="input-wrapper">
+      <span>📎</span>
+      <input type="text" id="msg" placeholder="Message Nova AI...">
+      <span>🎤</span>
+    </div>
+    <button class="send-btn" onclick="send()">↑</button>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// 🔴🔴 LETAK API KEY KAU KAT SINI BRO 🔴🔴
+// =====================================================
+const API_KEY = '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';
+// Contoh: const API_KEY = 'sk-or-v1-abc123xyz...';
+// =====================================================
+
+let currentModel = 'meta-llama/llama-3.1-8b-instruct:free';
+
+function toggleSettings() {
+  let s = document.getElementById('settings');
+  s.style.display = s.style.display === 'block'? 'none' : 'block';
+}
+
+function setTheme(mode, el) {
+  document.body.className = mode;
+  document.querySelectorAll('.popup .option').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setModel(model, el) {
+  currentModel = model;
+  document.querySelectorAll('.popup h4 ~ .option').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function quickSend(text) {
+  document.getElementById('msg').value = text;
+  send();
+}
+
+async function send() {
+  let msg = document.getElementById('msg').value.trim();
+  if(!msg) return;
+
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('chat').style.display = 'flex';
+  document.getElementById('inputBox').style.display = 'flex';
+  
+  document.getElementById('chat').innerHTML += `<div class="user-msg">${msg}</div>`;
+  document.getElementById('msg').value = '';
+  document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
+
+  document.getElementById('chat').innerHTML += `<div class="ai-msg" id="loading">Nova AI tengah taip...</div>`;
+
+  try {
+    let res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + API_KEY,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'http://localhost',
+        'X-Title': 'Nova AI'
+      },
+      body: JSON.stringify({
+        model: currentModel,
+        messages: [{role: 'user', content: msg}]
+      })
+    });
+
+    let data = await res.json();
+    document.getElementById('loading').remove();
+    let reply = data.choices[0].message.content;
+    document.getElementById('chat').innerHTML += `<div class="ai-msg">${reply}</div>`;
+    document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
+  } catch(e) {
+    document.getElementById('loading').innerHTML = 'Error: Check API key & internet bro';
+  }
+}
+
+document.getElementById('msg').addEventListener('keypress', e => {
+  if(e.key === 'Enter') send();
+});
+</script>
+</body>
+</html>
